@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            dark: {
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+        position: fixed;
+        z-index: 50;
+        height: 100vh;
+        transition: transform 0.3s ease;
+      }
+      .sidebar-open {
+        transform: translateX(0);
+      }
+      .sidebar-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0,0,0,0.5);
+        z-index: 40;
+      }
+      .sidebar-overlay-open {
+        display: block;
+      }
+    }
+    
+    .category-card {
+      transition: all 0.2s ease;
+    }
+    
+    .category-card:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="bg-gray-100 dark:bg-dark-900 font-sans transition-colors duration-200">
+
+  <!-- Mobile Menu Button -->
+  <button id="mobileMenuButton" class="md:hidden fixed top-4 left-4 z-30 p-2 rounded-lg bg-indigo-600 text-white shadow-lg">
+    ☰
+  </button>
+
+  <!-- Mobile Sidebar Overlay -->
+  <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+  <div class="flex min-h-screen">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar bg-indigo-800 dark:bg-indigo-900 text-white w-64 p-6 space-y-6">
+      <div class="flex justify-between items-center mb-8">
+        <h2 class="text-3xl font-bold ">💊 MedX</h2>
+        <button id="closeSidebar" class="md:hidden text-2xl">×</button>
+      </div>
+      <nav class="space-y-4 text-lg">
+        <a href="#" id="dashboardTab" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-indigo-700 dark:hover:bg-indigo-800 hover:text-yellow-300 transition">
+          <span>🏠</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="#" id="searchTab" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-indigo-700 dark:hover:bg-indigo-800 hover:text-yellow-300 transition">
+          <span>🔍</span>
+          <span>Search Medicines</span>
+        </a>
+        <a href="#" id="cartTab" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-indigo-700 dark:hover:bg-indigo-800 hover:text-yellow-300 transition">
+          <span>🛒</span>
+          <span>Cart</span>
+        </a>
+        <a href="#" id="ordersTab" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-indigo-700 dark:hover:bg-indigo-800 hover:text-yellow-300 transition">
+          <span>📦</span>
+          <span>Orders</span>
+        </a>
+        <a href="#" id="purchaseTab" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-indigo-700 dark:hover:bg-indigo-800 hover:text-yellow-300 transition">
+          <span>🛍️</span>
+          <span>Purchase History</span>
+        </a>
+        <a href="#" id="profileTab" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-indigo-700 dark:hover:bg-indigo-800 hover:text-yellow-300 transition">
+          <span>👤</span>
+          <span>Profile</span>
+        </a>
+        <a href="#" id="chatbotTab" class="flex items-center space-x-3 p-2 rounded-lg bg-indigo-700 dark:bg-indigo-800 text-yellow-300 transition">
+          <span>🤖</span>
+          <span>Medi-ChatBot</span>
+        </a>
+      </nav>
+      
+      <!-- Dark Mode Toggle -->
+      <div class=" bottom-6 left-6 right-6">
+        <button id="darkModeToggle" class="w-full p-2 rounded-lg bg-indigo-700 dark:bg-indigo-800 text-white flex items-center justify-center space-x-2">
+          <span class="dark:hidden">🌙 Dark Mode</span>
+          <span class="hidden dark:inline">☀️ Light Mode</span>
+        </button>
+      </div>
+      <!-- Logout Button -->
+      <div class="mt-6">
+        <button id="logoutButton" class="w-full p-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold">
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 md:p-10">
+
+      <!-- Dashboard Content -->
+      <div id="dashboardContent">
+        <div class="mb-8 px-7 md:mb-10">
+          <h1 class="text-3xl md:text-4xl font-bold text-gray-800 dark:text-white">Welcome, Customer 👋</h1>
+          <p class="text-gray-600 dark:text-gray-300 mt-2">Find the right medicine with ease!</p>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="mb-8 md:mb-10">
+          <div class="relative">
+            <input 
+              type="text" 
+              id="customerLocation"
+              placeholder="Enter your location" 
+              class="w-full p-4 rounded-xl shadow-md mb-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-dark-700 dark:text-white dark:border-dark-600 dark:placeholder-gray-400" 
+            />
+            <button type="button" id="detectCustomerLocationBtn" class="mb-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">
+              Detect Location
+            </button>
+            <input 
+              type="text" 
+              id="medicineSearchInput"
+              placeholder="Search for medicines..." 
+              class="w-full p-4 rounded-xl shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-dark-700 dark:text-white dark:border-dark-600 dark:placeholder-gray-400" 
+            />
+            <button id="medicineSearchBtn" class="absolute right-3 top-1/2 transform -translate-y-1/2 bg-indigo-600 text-white p-2 rounded-lg">
+              🔍
+            </button>
+          </div>
+          <div id="locationStatusMessage" class="text-sm mt-1"></div>
+
+          <!-- Search Results -->
+          <div id="searchResults" class="mt-6 bg-white dark:bg-dark-700 p-4 rounded-lg shadow-md max-h-96 overflow-y-auto hidden">
+            <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Search Results</h3>
+            <ul id="resultsList" class="space-y-3 text-gray-700 dark:text-gray-300"></ul>
+          </div>
+
+          <!-- Cart Section -->
+          <div id="cartSection" class="mt-6 bg-white dark:bg-dark-700 p-4 rounded-lg shadow-md max-h-96 overflow-y-auto hidden">
+            <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Your Cart</h3>
+            <ul id="cartList" class="space-y-3 text-gray-700 dark:text-gray-300"></ul>
+            <div class="mt-4 flex justify-between items-center">
+              <span id="cartTotal" class="font-bold text-lg text-gray-900 dark:text-white">Total: ₹0</span>
+              <button id="checkoutBtn" class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">Checkout</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="mb-10">
+          <h2 class="text-xl md:text-2xl font-semibold mb-4 text-gray-700 dark:text-gray-200">Popular Categories</h2>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+            <div class="category-card bg-white dark:bg-dark-700 p-4 md:p-6 rounded-xl shadow hover:shadow-lg transition cursor-pointer dark:text-white">
+              <div class="text-2xl mb-2">💊</div>
+              <h3 class="font-medium">Pain Relief</h3>
+            </div>
+            <div class="category-card bg-white dark:bg-dark-700 p-4 md:p-6 rounded-xl shadow hover:shadow-lg transition cursor-pointer dark:text-white">
+              <div class="text-2xl mb-2">🌿</div>
+              <h3 class="font-medium">Immunity</h3>
+            </div>
+            <div class="category-card bg-white dark:bg-dark-700 p-4 md:p-6 rounded-xl shadow hover:shadow-lg transition cursor-pointer dark:text-white">
+              <div class="text-2xl mb-2">🤧</div>
+              <h3 class="font-medium">Allergy</h3>
+            </div>
+            <div class="category-card bg-white dark:bg-dark-700 p-4 md:p-6 rounded-xl shadow hover:shadow-lg transition cursor-pointer dark:text-white">
+              <div class="text-2xl mb-2">💪</div>
+              <h3 class="font-medium">Vitamins</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Health Insights -->
+        <div class="bg-white dark:bg-dark-700 p-6 rounded-xl shadow-lg">
+          <h2 class="text-2xl md:text-3xl font-extrabold pb-4 text-gray-800 dark:text-white">KNOW YOUR HEALTH INSIGHTS</h2>
+          <p 
+            class="text-lg md:text-xl underline cursor-pointer text-indigo-600 dark:text-indigo-400 hover:animate-pulse inline-block" 
+            onclick="handleClick()"
+          >
+            Try Medi-ChatBot →
+          </p>
+        </div>
+      </div>
+
+      <!-- Purchase History Content -->
+      <div id="purchaseContent" class="hidden">
+        <h2 class="text-2xl font-bold mb-4 text-gray-800 dark:text-white">Purchase History</h2>
+        <div id="purchaseList" class="overflow-x-auto">
+          <table class="min-w-full bg-white dark:bg-dark-700 rounded-lg shadow-md">
+            <thead>
+              <tr>
+                <th class="py-2 px-4 border-b border-gray-200 dark:border-gray-600 text-left text-gray-700 dark:text-gray-300">Medicine Name</th>
+                <th class="py-2 px-4 border-b border-gray-200 dark:border-gray-600 text-left text-gray-700 dark:text-gray-300">Quantity</th>
+                <th class="py-2 px-4 border-b border-gray-200 dark:border-gray-600 text-left text-gray-700 dark:text-gray-300">Expiry Date</th>
+                <th class="py-2 px-4 border-b border-gray-200 dark:border-gray-600 text-left text-gray-700 dark:text-gray-300">Message</th>
+              </tr>
+            </thead>
+            <tbody id="purchaseTableBody">
+              <!-- Purchase rows will be inserted here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Profile Content -->
+      <div id="profileContent" class="hidden max-w-md mx-auto bg-white dark:bg-dark-700 p-6 rounded-xl shadow-lg">
+        <h2 class="text-2xl font-bold mb-4 text-gray-800 dark:text-white">Profile</h2>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-gray-700 dark:text-gray-300 font-semibold mb-1">Name:</label>
+            <p id="profileName" class="text-gray-900 dark:text-gray-100"></p>
+          </div>
+          <div>
+            <label class="block text-gray-700 dark:text-gray-300 font-semibold mb-1">Phone Number:</label>
+            <p id="profilePhone" class="text-gray-900 dark:text-gray-100"></p>
+          </div>
+          <div>
+            <label class="block text-gray-700 dark:text-gray-300 font-semibold mb-1">Email:</label>
+            <p id="profileEmail" class="text-gray-900 dark:text-gray-100"></p>
+          </div>
+          <div>
+            <h3 class="text-xl font-semibold mb-2 text-gray-800 dark:text-white">Reset Password</h3>
+            <form id="resetPasswordForm" class="space-y-4">
+              <div>
+                <label for="currentPassword" class="block text-gray-700 dark:text-gray-300 font-semibold mb-1">Current Password</label>
+                <input type="password" id="currentPassword" name="currentPassword" required class="w-full p-2 border border-gray-300 rounded-md dark:bg-dark-600 dark:text-white" />
+              </div>
+              <div>
+                <label for="newPassword" class="block text-gray-700 dark:text-gray-300 font-semibold mb-1">New Password</label>
+                <input type="password" id="newPassword" name="newPassword" required class="w-full p-2 border border-gray-300 rounded-md dark:bg-dark-600 dark:text-white" />
+              </div>
+              <div>
+                <label for="confirmNewPassword" class="block text-gray-700 dark:text-gray-300 font-semibold mb-1">Confirm New Password</label>
+                <input type="password" id="confirmNewPassword" name="confirmNewPassword" required class="w-full p-2 border border-gray-300 rounded-md dark:bg-dark-600 dark:text-white" />
+              </div>
+              <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">Reset Password</button>
+            </form>
+            <p id="resetPasswordMessage" class="mt-2 text-sm"></p>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // Dark mode toggle
+    const darkModeToggle = document.getElementById('darkModeToggle');
+    darkModeToggle.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
+    });
+    
+    // Check for saved preference or system preference
+    if (localStorage.getItem('darkMode') === 'true' || 
+        (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+    
+    // Mobile sidebar toggle
+    const mobileMenuButton = document.getElementById('mobileMenuButton');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const closeSidebar = document.getElementById('closeSidebar');
+    
+    mobileMenuButton.addEventListener('click', () => {
+      sidebar.classList.add('sidebar-open');
+      sidebarOverlay.classList.add('sidebar-overlay-open');
+    });
+    
+    closeSidebar.addEventListener('click', () => {
+      sidebar.classList.remove('sidebar-open');
+      sidebarOverlay.classList.remove('sidebar-overlay-open');
+    });
+    
+    sidebarOverlay.addEventListener('click', () => {
+      sidebar.classList.remove('sidebar-open');
+      sidebarOverlay.classList.remove('sidebar-overlay-open');
+    });
+
+    // Tab navigation
+    const dashboardTab = document.getElementById('dashboardTab');
+    const searchTab = document.getElementById('searchTab');
+    const cartTab = document.getElementById('cartTab');
+    const ordersTab = document.getElementById('ordersTab');
+    const purchaseTab = document.getElementById('purchaseTab');
+    const profileTab = document.getElementById('profileTab');
+    const chatbotTab = document.getElementById('chatbotTab');
+
+    const dashboardContent = document.getElementById('dashboardContent');
+    const purchaseContent = document.getElementById('purchaseContent');
+
+    function showDashboard() {
+      dashboardContent.classList.remove('hidden');
+      purchaseContent.classList.add('hidden');
+      const profileContent = document.getElementById('profileContent');
+      if (profileContent) {
+        profileContent.classList.add('hidden');
+      }
+      setActiveTab(dashboardTab);
+    }
+
+    function showPurchaseHistory() {
+      dashboardContent.classList.add('hidden');
+      purchaseContent.classList.remove('hidden');
+      const profileContent = document.getElementById('profileContent');
+      if (profileContent) {
+        profileContent.classList.add('hidden');
+      }
+      setActiveTab(purchaseTab);
+      loadPurchaseHistory();
+    }
+
+    function setActiveTab(activeTab) {
+      [dashboardTab, searchTab, cartTab, ordersTab, purchaseTab, profileTab, chatbotTab].forEach(tab => {
+        tab.classList.remove('bg-indigo-700', 'dark:bg-indigo-800', 'text-yellow-300');
+        tab.classList.add('hover:bg-indigo-700', 'dark:hover:bg-indigo-800', 'hover:text-yellow-300');
+      });
+      activeTab.classList.add('bg-indigo-700', 'dark:bg-indigo-800', 'text-yellow-300');
+      activeTab.classList.remove('hover:bg-indigo-700', 'dark:hover:bg-indigo-800', 'hover:text-yellow-300');
+    }
+
+    purchaseTab.addEventListener('click', (e) => {
+      e.preventDefault();
+      showPurchaseHistory();
+    });
+
+    dashboardTab.addEventListener('click', (e) => {
+      e.preventDefault();
+      showDashboard();
+    });
+
+    // Load purchase history from API
+    async function loadPurchaseHistory() {
+      const phone = sessionStorage.getItem('customerPhone');
+      if (!phone) {
+        alert('Customer phone not found in session. Please login again.');
+        window.location.href = '../login.html';
+        return;
+      }
+
+      try {
+        const response = await fetch(`http://localhost:3000/customer-purchases?phone=${encodeURIComponent(phone)}`);
+        const result = await response.json();
+        if (result.success) {
+          populatePurchaseTable(result.data);
+        } else {
+          alert('Failed to load purchase history: ' + result.message);
+        }
+      } catch (error) {
+        alert('Error loading purchase history: ' + error.message);
+      }
+    }
+
+    // Populate purchase table
+    function populatePurchaseTable(purchases) {
+      const tbody = document.getElementById('purchaseTableBody');
+      tbody.innerHTML = '';
+      if (purchases.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 4;
+        td.className = 'text-center py-4 text-gray-600 dark:text-gray-300';
+        td.textContent = 'No purchase history found.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      purchases.forEach(purchase => {
+        const tr = document.createElement('tr');
+        tr.className = 'border-b border-gray-200 dark:border-gray-600';
+
+        const medicineTd = document.createElement('td');
+        medicineTd.className = 'py-2 px-4 text-gray-800 dark:text-gray-200';
+        medicineTd.textContent = purchase['medicine_name'] || '';
+
+        const quantityTd = document.createElement('td');
+        quantityTd.className = 'py-2 px-4 text-gray-800 dark:text-gray-200';
+        quantityTd.textContent = purchase['quantity'] || '';
+
+        const expiryTd = document.createElement('td');
+        expiryTd.className = 'py-2 px-4 text-gray-800 dark:text-gray-200';
+        expiryTd.textContent = purchase['expiry_date'] || '';
+
+        const messageTd = document.createElement('td');
+        messageTd.className = 'py-2 px-4 text-gray-800 dark:text-gray-200';
+        messageTd.textContent = purchase['message'] || '';
+
+        tr.appendChild(medicineTd);
+        tr.appendChild(quantityTd);
+        tr.appendChild(expiryTd);
+        tr.appendChild(messageTd);
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Logout button functionality
+    // Removed duplicate logout button event listener to fix redeclaration error
+
+    // Profile tab click handler
+    const profileTabElement = document.getElementById('profileTab');
+    if (profileTabElement) {
+      profileTabElement.addEventListener('click', (e) => {
+        e.preventDefault();
+        console.log('Profile tab clicked');
+        showProfile();
+      });
+    } else {
+      console.error('Profile tab element not found');
+    }
+
+    function showProfile() {
+      console.log('Showing profile content');
+      dashboardContent.classList.add('hidden');
+      purchaseContent.classList.add('hidden');
+      const profileContent = document.getElementById('profileContent');
+      if (profileContent) {
+        profileContent.classList.remove('hidden');
+      } else {
+        console.error('Profile content element not found');
+      }
+      setActiveTab(profileTabElement);
+      loadProfile();
+    }
+
+    // Load profile data from sessionStorage or API
+    function loadProfile() {
+      const name = sessionStorage.getItem('customerName') || '';
+      const phone = sessionStorage.getItem('customerPhone') || '';
+      const email = sessionStorage.getItem('customerEmail') || '';
+
+      console.log('Loading profile data:', { name, phone, email });
+
+      document.getElementById('profileName').textContent = name;
+      document.getElementById('profilePhone').textContent = phone;
+      document.getElementById('profileEmail').textContent = email;
+    }
+
+    // Logout button functionality
+    const logoutButton = document.getElementById('logoutButton');
+    logoutButton.addEventListener('click', () => {
+      sessionStorage.removeItem('loggedIn');
+      sessionStorage.removeItem('customerEmail');
+      sessionStorage.removeItem('customerName');
+      sessionStorage.removeItem('customerPhone');
+      window.location.href = '../login.html';
+    });
+
+    // Reset password form submission
+    const resetPasswordForm = document.getElementById('resetPasswordForm');
+    const resetPasswordMessage = document.getElementById('resetPasswordMessage');
+
+    resetPasswordForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      resetPasswordMessage.textContent = '';
+
+      const currentPassword = document.getElementById('currentPassword').value;
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+
+      if (newPassword !== confirmNewPassword) {
+        resetPasswordMessage.textContent = 'New passwords do not match.';
+        resetPasswordMessage.className = 'text-red-600 mt-2';
+        return;
+      }
+
+      const email = sessionStorage.getItem('customerEmail');
+      if (!email) {
+        resetPasswordMessage.textContent = 'User email not found. Please login again.';
+        resetPasswordMessage.className = 'text-red-600 mt-2';
+        return;
+      }
+
+      try {
+        const response = await fetch('http://localhost:3000/reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, currentPassword, newPassword })
+        });
+        const result = await response.json();
+        if (result.success) {
+          resetPasswordMessage.textContent = 'Password reset successful.';
+          resetPasswordMessage.className = 'text-green-600 mt-2';
+          resetPasswordForm.reset();
+        } else {
+          resetPasswordMessage.textContent = 'Password reset failed: ' + result.message;
+          resetPasswordMessage.className = 'text-red-600 mt-2';
+        }
+      } catch (error) {
+        resetPasswordMessage.textContent = 'Error resetting password: ' + error.message;
+        resetPasswordMessage.className = 'text-red-600 mt-2';
+      }
+    });
+
+    function handleClick() {
+      document.body.style.opacity = '0.9';
+      setTimeout(() => {
+        window.location.href = '/chat-bot/chat-bot/index.html';
+      }, 150);
+    }
+    // Detect customer location button click
+    document.getElementById('detectCustomerLocationBtn').addEventListener('click', () => {
+      const statusMessage = document.getElementById('locationStatusMessage');
+      if (!navigator.geolocation) {
+        statusMessage.textContent = 'Geolocation is not supported by your browser.';
+        statusMessage.style.color = 'red';
+        return;
+      }
+      statusMessage.textContent = 'Detecting location...';
+      statusMessage.style.color = 'blue';
+
+      navigator.geolocation.getCurrentPosition(async (position) => {
+        const { latitude, longitude } = position.coords;
+        try {
+          const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+          const data = await response.json();
+          if (data && data.display_name) {
+            document.getElementById('customerLocation').value = data.display_name;
+            statusMessage.textContent = 'Location detected and filled.';
+            statusMessage.style.color = 'green';
+          } else {
+            document.getElementById('customerLocation').value = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+            statusMessage.textContent = 'Location detected (coordinates).';
+            statusMessage.style.color = 'green';
+          }
+        } catch (error) {
+          document.getElementById('customerLocation').value = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+          statusMessage.textContent = 'Location detected (coordinates).';
+          statusMessage.style.color = 'green';
+        }
+      }, (error) => {
+        switch(error.code) {
+          case error.PERMISSION_DENIED:
+            statusMessage.textContent = 'Permission denied for location access.';
+            break;
+          case error.POSITION_UNAVAILABLE:
+            statusMessage.textContent = 'Location information is unavailable.';
+            break;
+          case error.TIMEOUT:
+            statusMessage.textContent = 'Location request timed out.';
+            break;
+          default:
+            statusMessage.textContent = 'An unknown error occurred.';
+            break;
+        }
+        statusMessage.style.color = 'red';
+      });
+    });
+
+    // Medicine search button click handler
+    document.getElementById('medicineSearchBtn').addEventListener('click', async () => {
+      const medicineName = document.getElementById('medicineSearchInput').value.trim();
+      const location = document.getElementById('customerLocation').value.trim();
+      const resultsList = document.getElementById('resultsList');
+      const searchResultsDiv = document.getElementById('searchResults');
+
+      resultsList.innerHTML = '';
+      searchResultsDiv.classList.add('hidden');
+
+      // Hide cart section on new search
+      document.getElementById('cartSection').classList.add('hidden');
+
+      if (!medicineName) {
+        alert('Please enter a medicine name to search.');
+        return;
+      }
+
+      try {
+        const response = await fetch('http://localhost:3000/search-medicine', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ medicineName, location })
+        });
+        const result = await response.json();
+        if (result.success) {
+          const data = result.data;
+          if (data.length === 0) {
+            resultsList.innerHTML = '<li>No live retailers available with the searched medicine.</li>';
+          } else {
+            data.forEach(item => {
+              const li = document.createElement('li');
+              li.className = 'border-b border-gray-300 dark:border-gray-600 py-2 flex justify-between items-center';
+              li.innerHTML = `
+                <div>
+                  <strong>${item.medicineName}</strong> - Price: ₹${item.price} - Quantity: ${item.quantity}<br/>
+                  Retailer: ${item.retailerShopName} (${item.retailerName})<br/>
+                  Location: ${item.retailerLocation}
+                </div>
+                <button class="orderNowBtn bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700 ml-4" data-medicine='${JSON.stringify(item).replace(/'/g, "&apos;")}'>Order Now</button>
+              `;
+              resultsList.appendChild(li);
+            });
+          }
+          searchResultsDiv.classList.remove('hidden');
+        } else {
+          alert('Search failed: ' + result.message);
+        }
+      } catch (error) {
+        alert('Error during search: ' + error.message);
+      }
+    });
+
+    // Cart data structure
+    const cart = [];
+
+    // Function to render cart items
+    function renderCart() {
+      const cartList = document.getElementById('cartList');
+      const cartSection = document.getElementById('cartSection');
+      const cartTotal = document.getElementById('cartTotal');
+
+      cartList.innerHTML = '';
+      cartSection.classList.remove('hidden'); // Always show cart section
+
+      if (cart.length === 0) {
+        cartList.innerHTML = '<li>Your cart is empty.</li>';
+        cartTotal.textContent = 'Total: ₹0';
+        return;
+      }
+
+      let totalPrice = 0;
+
+      cart.forEach((item, index) => {
+        const li = document.createElement('li');
+        li.className = 'flex justify-between items-center border-b border-gray-300 dark:border-gray-600 py-2';
+
+        const itemInfo = document.createElement('div');
+        itemInfo.innerHTML = `
+          <strong>${item.medicineName}</strong> - ₹${item.price} x 
+          <input type="number" min="1" value="${item.quantity}" data-index="${index}" class="cartQtyInput w-16 text-center rounded border border-gray-300 dark:bg-dark-600 dark:text-white" />
+          <br/>
+          Retailer: ${item.retailerShopName} (${item.retailerName})
+        `;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.textContent = 'Remove';
+        removeBtn.className = 'bg-red-600 text-white px-2 py-1 rounded hover:bg-red-700 ml-4';
+        removeBtn.addEventListener('click', () => {
+          cart.splice(index, 1);
+          renderCart();
+        });
+
+        li.appendChild(itemInfo);
+        li.appendChild(removeBtn);
+        cartList.appendChild(li);
+
+        totalPrice += item.price * item.quantity;
+      });
+
+      cartTotal.textContent = `Total: ₹${totalPrice.toFixed(2)}`;
+
+      // Add event listeners for quantity inputs
+      document.querySelectorAll('.cartQtyInput').forEach(input => {
+        input.addEventListener('change', (e) => {
+          const idx = e.target.getAttribute('data-index');
+          let val = parseInt(e.target.value);
+          if (isNaN(val) || val < 1) {
+            val = 1;
+            e.target.value = val;
+          }
+          cart[idx].quantity = val;
+          renderCart();
+        });
+      });
+    }
+
+    // Event delegation for Order Now buttons
+    document.getElementById('resultsList').addEventListener('click', (e) => {
+      if (e.target && e.target.classList.contains('orderNowBtn')) {
+        const itemData = e.target.getAttribute('data-medicine');
+        if (!itemData) return;
+        let item;
+        try {
+          item = JSON.parse(itemData.replace(/&apos;/g, "'"));
+        } catch {
+          alert('Failed to parse item data');
+          return;
+        }
+
+        // Check if item already in cart
+        const existingIndex = cart.findIndex(ci => ci.medicineId === item.medicineId && ci.retailerEmail === item.retailerEmail);
+        if (existingIndex !== -1) {
+          cart[existingIndex].quantity += 1;
+        } else {
+          cart.push({ ...item, quantity: 1 });
+        }
+        renderCart();
+      }
+    });
+
+    // Checkout button click handler (currently just alert)
+    document.getElementById('checkoutBtn').addEventListener('click', () => {
+      if (cart.length === 0) {
+        alert('Your cart is empty.');
+        return;
+      }
+      // For now, just show cart contents
+      let orderSummary = 'Order Summary:\n';
+      cart.forEach(item => {
+        orderSummary += `${item.medicineName} x ${item.quantity} from ${item.retailerShopName}\n`;
+      });
+      alert(orderSummary);
+      // Future: Implement order submission flow
+    });
+  </script>
+</body>
+</html>

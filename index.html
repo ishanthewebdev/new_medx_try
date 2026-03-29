@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Medicine ERP WhatsApp Bot</title>
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+  <nav>
+    <div class="brand">MEDX</div>
+      <ul>
+        <li id="navProfile" style="cursor:pointer;">Profile</li>
+        <li id="navSales" style="cursor:pointer;">Sales</li>
+        <li id="navExpireSoon" style="cursor:pointer;">Expire Soon</li>
+        <li id="navUploadCsv" style="cursor:pointer;">Upload CSV</li>
+        <li id="navLogout" style="cursor:pointer;">Logout</li>
+      </ul>
+  </nav>
+
+  <div class="main-wrapper" role="main" aria-label="Retailer dashboard">
+    <div class="container" aria-live="polite">
+
+      <h1>Welcome, <span id="retailerNameDisplay">Retailer</span></h1>
+      <p id="retailerLocationDisplay" style="font-weight: 600; font-size: 1.1rem; margin-bottom: 20px; color: #a3bffa;"></p>
+
+      <div id="dashboardContent">
+        <section id="retailerStatusSection" aria-labelledby="statusHeading">
+          <h2 id="statusHeading">Retailer Location and Live Status</h2>
+          <form id="retailerStatusForm" style="margin-bottom: 20px;">
+            <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+              <input type="text" id="retailerLocation" placeholder="Enter your shop location" style="flex-grow: 1;" aria-label="Shop location" />
+              <button type="button" id="detectLocationBtn" style="flex-shrink: 0;">Detect Location</button>
+            </div>
+            <label style="display: flex; align-items: center; gap: 10px; color: #f0f4f8; font-weight: 600;">
+              <input type="checkbox" id="retailerLiveStatus" aria-checked="false" />
+              Set Shop as Live
+            </label>
+            <button type="submit" style="margin-top: 10px; width: 100%;">Update Status</button>
+            <div id="statusMessage" style="margin-top: 10px; font-weight: 700;"></div>
+          </form>
+        </section>
+
+        <section id="sendReminderSection" aria-labelledby="sendReminderHeading">
+          <h2 id="sendReminderHeading">Send Reminder to Customer</h2>
+          <form id="messageForm">
+            <input type="text" id="customerName" placeholder="Enter customer name" required aria-required="true" />
+            <input type="text" id="location" placeholder="Enter customer location" required aria-required="true" />
+            <input type="text" id="phone" placeholder="Enter customer phone (e.g., 919876543210)" required aria-required="true" />
+
+            <select id="medicineSelect" required aria-required="true" aria-label="Select medicine">
+              <option value="">Select Medicine</option>
+            </select>
+
+            <div id="expiryDate" aria-live="polite">Expiry Date: N/A</div>
+
+            <input type="number" id="quantity" placeholder="Enter quantity" min="1" required aria-required="true" />
+
+            <input type="text" id="message" placeholder="Enter your message" required aria-required="true" />
+            <button type="submit" style="margin-top: 10px; width: 100%;">Send Message</button>
+          </form>
+        </section>
+      </div>
+
+      <section id="expireSoonSection" aria-labelledby="expireSoonHeading" style="display:none; margin-top: 30px;">
+        <h2 id="expireSoonHeading">Medicines Expiring Within 4 Months</h2>
+        <table id="expireSoonTable" style="width: 100%; border-collapse: collapse; color: #f0f4f8;">
+          <thead>
+            <tr>
+              <th style="border-bottom: 1px solid #7f9cf5; padding: 8px; text-align: left;">Medicine Name</th>
+              <th style="border-bottom: 1px solid #7f9cf5; padding: 8px; text-align: right;">Quantity</th>
+              <th style="border-bottom: 1px solid #7f9cf5; padding: 8px; text-align: left;">Expiry Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Expiring medicines rows will be inserted here -->
+          </tbody>
+        </table>
+        <div id="expireSoonLoading" style="margin-top: 10px;">Loading...</div>
+        <div id="expireSoonError" style="margin-top: 10px; color: #ff6b6b; display: none;"></div>
+      </section>
+
+      <section id="profileContent" class="hidden" aria-labelledby="profileHeading" style="display:none; margin-top: 30px;">
+        <h2 id="profileHeading">Retailer Profile</h2>
+        <p><strong>Shop Name:</strong> <span id="profileShopName"></span></p>
+        <p><strong>Owner Name:</strong> <span id="profileOwnerName"></span></p>
+        <p><strong>Phone:</strong> <span id="profilePhone"></span></p>
+        <p><strong>Location:</strong> <span id="profileLocation"></span></p>
+        <p><strong>Email:</strong> <span id="profileEmail"></span></p>
+
+        <h3>Reset Password</h3>
+        <form id="resetPasswordForm">
+          <label for="currentPassword">Current Password:</label><br />
+          <input type="password" id="currentPassword" name="currentPassword" required /><br />
+          <label for="newPassword">New Password:</label><br />
+          <input type="password" id="newPassword" name="newPassword" required /><br />
+          <label for="confirmNewPassword">Confirm New Password:</label><br />
+          <input type="password" id="confirmNewPassword" name="confirmNewPassword" required /><br />
+          <button type="submit" style="margin-top: 10px;">Reset Password</button>
+          <div id="resetPasswordMessage" style="margin-top: 10px; font-weight: 700;"></div>
+        </form>
+      </section>
+
+    </div>
+
+    <aside class="side-panel" aria-label="Retailer side panel">
+      <button type="button" id="viewSalesBtn" aria-haspopup="dialog" aria-controls="salesModal" style="width: 100%; padding: 16px; font-weight: 800; border-radius: 14px; cursor: pointer; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); color: white; box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6); border: none;">View Sales</button>
+
+      <section aria-labelledby="uploadCsvHeading">
+        <h2 id="uploadCsvHeading">Upload Your Medicine CSV</h2>
+        <form id="uploadCsvForm">
+          <input type="file" id="medicineCsvFile" accept=".csv" required aria-required="true" />
+          <button type="submit">Upload CSV</button>
+        </form>
+        <div id="uploadStatus" style="margin-top: 10px; font-weight: bold;"></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer style="text-align:center; padding: 15px 0; color: #7f9cf5; font-weight: 700; font-size: 1rem; user-select:none;">
+    &copy; 2024 MEDX
+  </footer>
+
+  <div id="salesModal" role="dialog" aria-modal="true" aria-labelledby="salesModalTitle" style="display:none;">
+    <h3 id="salesModalTitle">Day-by-Day Sales</h3>
+    <button id="closeSalesModal" style="background: #764ba2; color: white; border: none; border-radius: 8px; padding: 6px 12px; cursor: pointer; margin-bottom: 10px;">Close</button>
+    <table id="salesTable" style="width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr>
+          <th style="border-bottom: 1px solid #7f9cf5; padding: 8px; text-align: left;">Date</th>
+          <th style="border-bottom: 1px solid #7f9cf5; padding: 8px; text-align: left;">Medicine Name</th>
+          <th style="border-bottom: 1px solid #7f9cf5; padding: 8px; text-align: right;">Total Quantity Sold</th>
+          <th style="border-bottom: 1px solid #7f9cf5; padding: 8px; text-align: right;">Price (per unit)</th>
+          <th style="border-bottom: 1px solid #7f9cf5; padding: 8px; text-align: right;">Total Price</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Sales data rows will be inserted here -->
+      </tbody>
+    </table>
+    <div id="salesLoading" style="margin-top: 10px;">Loading sales data...</div>
+    <div id="salesError" style="margin-top: 10px; color: #ff6b6b; display: none;"></div>
+  </div>
+
+  <script src="index.js" defer></script>
+</body>
+</html>

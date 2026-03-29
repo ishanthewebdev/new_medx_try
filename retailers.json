@@ -1,0 +1,116 @@
+[
+  {
+    "email": "forjee@gmail.com",
+    "phone": "1234567890",
+    "shopName": "by_pass shop",
+    "shopKeeperName": "rajat",
+    "password": "qwerty@1234"
+  },
+  {
+    "email": "forjee1@gmail.com",
+    "phone": "1234567891",
+    "shopName": "by_pass shop",
+    "shopKeeperName": "rajat",
+    "password": "qwerty@1234"
+  },
+  {
+    "email": "forjee2@gmail.com",
+    "phone": "1234567892",
+    "shopName": "keep_itup",
+    "shopKeeperName": "raju",
+    "password": "qwerty@1234"
+  },
+  {
+    "email": "forjee3@gmail.com",
+    "phone": "1234567893",
+    "shopName": "mmko",
+    "shopKeeperName": "kammo",
+    "password": "qwerty@1234"
+  },
+  {
+    "email": "forjee4@gmail.com",
+    "phone": "1234567894",
+    "shopName": "mmkooo",
+    "shopKeeperName": "mkiii",
+    "password": "qwerty@1234"
+  },
+  {
+    "email": "forjee5@gmail.com",
+    "phone": "1234567895",
+    "shopKeeperName": "mok0p",
+    "shopName": "dada",
+    "password": "qwerty1234"
+  },
+  {
+    "email": "forjee6@gmail.com",
+    "phone": "1234567896",
+    "shopKeeperName": "newcheco",
+    "shopName": "newchecko",
+    "password": "qwerty1234"
+  },
+  {
+    "email": "forjee7@gmail.com",
+    "phone": "1234567897",
+    "shopKeeperName": "mkkkk",
+    "shopName": "newcheckoll",
+    "password": "qwerty1234"
+  },
+  {
+    "email": "forjee8@gmail.com",
+    "phone": "1234567898",
+    "shopKeeperName": "dsdads",
+    "shopName": "dsadasdad",
+    "password": "qwerty1234"
+  },
+  {
+    "email": "forjee9@gmail.com",
+    "phone": "1234567899",
+    "shopKeeperName": "mko",
+    "shopName": "mkoshop",
+    "password": "qwerty1234"
+  },
+  {
+    "email": "forjee10@gmail.com",
+    "phone": "1234567890",
+    "shopKeeperName": "asdfg",
+    "shopName": "qwert",
+    "password": "qwerty1234"
+  },
+  {
+    "email": "forjee11@gmail.com",
+    "phone": "1123456789",
+    "shopKeeperName": "new testing",
+    "shopName": "agency",
+    "password": "qwerty1234"
+  },
+  {
+    "email": "forjee12@gmail.com",
+    "phone": "1223456789",
+    "shopKeeperName": "raju",
+    "shopName": "new raju",
+    "password": "qwerty1234"
+  },
+  {
+    "email": "forjee13@gmail.com",
+    "phone": "1323456789",
+    "shopKeeperName": "rajushop",
+    "shopName": "newrajushop",
+    "password": "qwerty1234"
+  },
+  {
+    "email": "forjee14@gmail.com",
+    "phone": "1423456789",
+    "shopKeeperName": "ishan",
+    "shopName": "ishan medical",
+    "password": "qwerty1234"
+  },
+  {
+    "email": "forjee15@gmail.com",
+    "phone": "1523456789",
+    "shopKeeperName": "new test her",
+    "shopName": "ok nko",
+    "password": "qwerty1234",
+    "live": true,
+    "location": "Ganesh Ganj, Mirzapur, Uttar Pradesh, 231209, India"
+  }
+]

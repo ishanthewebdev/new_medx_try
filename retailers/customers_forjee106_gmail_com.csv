@@ -1,0 +1,48 @@
+"Customer Name","Location","Phone","Medicine Name","Quantity","Expiry Date","Message"
+"ishan","","917753867670","ishankidawai","1","05-04-2022","Dear ishan,
+
+Location: ghar,
+
+Shop Name: medical_new,
+
+Medicine Details:
+- Name: ishankidawai
+- Quantity: 5
+- Expiry Date: 05-04-2022
+
+Message:
+din me 2 baar
+
+Thank you for choosing our service."
+"hare ram","","917753867670","Paracetol","1","2025-04-25","Dear hare ram,
+
+Location: kk pg,
+
+Shop Name: medical_new,
+
+Medicine Details:
+- Name: Paracetol
+- Quantity: 5
+- Expiry Date: 2025-04-25
+
+Message:
+dasads
+
+Thank you for choosing our service."
+"hare ram","kk pg","917753867670","Paracetol","5","2025-04-25","dasads"
+"krishan","","916283893292","AmoxyFast","1","2025-05-15","Dear krishan,
+
+Location: dsadasdsa,
+
+Shop Name: medical_new,
+
+Medicine Details:
+- Name: AmoxyFast
+- Quantity: 1
+- Expiry Date: 2025-05-15
+
+Message:
+mat le
+
+Thank you for choosing our service."
+"krishan","dsadasdsa","916283893292","AmoxyFast","1","2025-05-15","mat le"
